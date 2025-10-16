@@ -1,0 +1,1452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>💰 Financial Literacy Quiz</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+    
+    <style>
+        /* 기본 설정 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* 헤더 */
+        header {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 2rem 0;
+            text-align: center;
+            color: white;
+            margin-bottom: 2rem;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        /* 화면 전환 */
+        .screen {
+            display: none;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { 
+                opacity: 0; 
+                transform: translateY(20px); 
+            }
+            to { 
+                opacity: 1; 
+                transform: translateY(0); 
+            }
+        }
+
+        /* 시작 화면 */
+        .welcome-card {
+            background: white;
+            border-radius: 20px;
+            padding: 3rem;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .icon-group {
+            font-size: 3rem;
+            color: #667eea;
+            margin-bottom: 2rem;
+        }
+
+        .icon-group i {
+            margin: 0 1rem;
+            animation: bounce 2s infinite;
+        }
+
+        .icon-group i:nth-child(2) {
+            animation-delay: 0.3s;
+        }
+
+        .icon-group i:nth-child(3) {
+            animation-delay: 0.6s;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {
+                transform: translateY(0);
+            }
+            40% {
+                transform: translateY(-10px);
+            }
+            60% {
+                transform: translateY(-5px);
+            }
+        }
+
+        .welcome-card h2 {
+            font-size: 2rem;
+            color: #333;
+            margin-bottom: 1rem;
+        }
+
+        .welcome-card p {
+            font-size: 1.1rem;
+            color: #666;
+            margin-bottom: 2rem;
+        }
+
+        .quiz-info {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin: 2rem 0;
+            flex-wrap: wrap;
+        }
+
+        .info-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #667eea;
+            font-weight: 500;
+        }
+
+        .info-item i {
+            font-size: 1.2rem;
+        }
+
+        /* 버튼 스타일 */
+        .btn {
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-family: inherit;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            transform: translateY(0);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #f8f9fa;
+            color: #333;
+            border: 2px solid #e9ecef;
+        }
+
+        .btn-secondary:hover {
+            background: #e9ecef;
+            transform: translateY(-2px);
+        }
+
+        /* 퀴즈 화면 */
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: white;
+            padding: 1.5rem;
+            border-radius: 15px;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .progress-container {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex: 1;
+        }
+
+        .progress-bar {
+            background: #e9ecef;
+            height: 8px;
+            border-radius: 10px;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.5s ease;
+            width: 5%;
+        }
+
+        .question-counter {
+            font-weight: 600;
+            color: #667eea;
+            min-width: 60px;
+        }
+
+        .score-display {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #f39c12;
+            font-weight: 600;
+        }
+
+        /* 질문 카드 */
+        .question-card {
+            background: white;
+            border-radius: 20px;
+            padding: 2.5rem;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+        }
+
+        .question-number {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #667eea;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+        }
+
+        .question-text {
+            font-size: 1.4rem;
+            color: #333;
+            margin-bottom: 2rem;
+            line-height: 1.6;
+        }
+
+        .options-container {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .option {
+            background: #f8f9fa;
+            border: 2px solid transparent;
+            border-radius: 12px;
+            padding: 1rem 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .option:hover {
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.05);
+            transform: translateX(5px);
+        }
+
+        .option.selected {
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.1);
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .option.correct {
+            border-color: #27ae60;
+            background: rgba(39, 174, 96, 0.1);
+            color: #27ae60;
+        }
+
+        .option.incorrect {
+            border-color: #e74c3c;
+            background: rgba(231, 76, 60, 0.1);
+            color: #e74c3c;
+        }
+
+        .option-letter {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: #667eea;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .option.selected .option-letter,
+        .option.correct .option-letter {
+            background: currentColor;
+        }
+
+        .quiz-controls {
+            text-align: center;
+        }
+
+        /* 결과 화면 */
+        .result-card {
+            background: white;
+            border-radius: 20px;
+            padding: 3rem;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .result-icon {
+            font-size: 4rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .result-icon.excellent {
+            color: #f39c12;
+        }
+
+        .result-icon.good {
+            color: #3498db;
+        }
+
+        .result-icon.average {
+            color: #95a5a6;
+        }
+
+        .result-card h2 {
+            font-size: 2.2rem;
+            color: #333;
+            margin-bottom: 1rem;
+        }
+
+        .final-score {
+            font-size: 4rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 1rem;
+        }
+
+        .result-message {
+            font-size: 1.2rem;
+            color: #666;
+            margin-bottom: 2rem;
+        }
+
+        .result-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin: 2rem 0;
+        }
+
+        .stat-item {
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .stat-item i {
+            font-size: 1.2rem;
+        }
+
+        .stat-item i.fa-check-circle {
+            color: #27ae60;
+        }
+
+        .stat-item i.fa-times-circle {
+            color: #e74c3c;
+        }
+
+        .stat-item i.fa-percentage {
+            color: #3498db;
+        }
+
+        .result-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 2rem;
+            flex-wrap: wrap;
+        }
+
+        /* 리뷰 화면 */
+        .review-header {
+            text-align: center;
+            color: white;
+            margin-bottom: 2rem;
+        }
+
+        .review-header h2 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .review-content {
+            display: grid;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .review-item {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .review-question {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 1rem;
+        }
+
+        .review-answers {
+            display: grid;
+            gap: 0.5rem;
+        }
+
+        .review-answer {
+            padding: 0.8rem;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .review-answer.correct {
+            background: rgba(39, 174, 96, 0.1);
+            color: #27ae60;
+            border: 1px solid rgba(39, 174, 96, 0.3);
+        }
+
+        .review-answer.user-wrong {
+            background: rgba(231, 76, 60, 0.1);
+            color: #e74c3c;
+            border: 1px solid rgba(231, 76, 60, 0.3);
+        }
+
+        .review-answer i {
+            font-size: 1.1rem;
+        }
+
+        /* 피드백 스타일 */
+        .feedback {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin: 1rem 0;
+            border-left: 4px solid;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        .feedback.correct {
+            border-left-color: #27ae60;
+            background: rgba(39, 174, 96, 0.05);
+        }
+
+        .feedback.incorrect {
+            border-left-color: #e74c3c;
+            background: rgba(231, 76, 60, 0.05);
+        }
+
+        .feedback-icon {
+            font-size: 2rem;
+        }
+
+        .feedback.correct .feedback-icon {
+            color: #27ae60;
+        }
+
+        .feedback.incorrect .feedback-icon {
+            color: #e74c3c;
+        }
+
+        .feedback-text strong {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-size: 1.1rem;
+        }
+
+        .feedback-text p {
+            margin: 0;
+            color: #666;
+            line-height: 1.5;
+        }
+
+        .review-explanation {
+            margin-top: 1rem;
+            padding: 1rem;
+            background: rgba(52, 152, 219, 0.1);
+            border-radius: 8px;
+            display: flex;
+            align-items: flex-start;
+            gap: 0.5rem;
+        }
+
+        .review-explanation i {
+            color: #3498db;
+            margin-top: 0.2rem;
+        }
+
+        /* 푸터 */
+        footer {
+            text-align: center;
+            padding: 2rem 0;
+            color: rgba(255, 255, 255, 0.8);
+            margin-top: 3rem;
+        }
+
+        /* 반응형 디자인 */
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 15px;
+            }
+            
+            header h1 {
+                font-size: 2rem;
+            }
+            
+            .welcome-card,
+            .question-card,
+            .result-card {
+                padding: 2rem 1.5rem;
+            }
+            
+            .quiz-info {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            .quiz-header {
+                flex-direction: column;
+                gap: 1rem;
+                text-align: center;
+            }
+            
+            .progress-container {
+                width: 100%;
+            }
+            
+            .result-actions {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .final-score {
+                font-size: 3rem;
+            }
+            
+            .result-stats {
+                grid-template-columns: 1fr;
+            }
+
+            .feedback {
+                flex-direction: column;
+                text-align: center;
+                gap: 0.5rem;
+            }
+            
+            .feedback-icon {
+                font-size: 1.5rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            header {
+                padding: 1.5rem 0;
+            }
+            
+            header h1 {
+                font-size: 1.8rem;
+            }
+            
+            .question-text {
+                font-size: 1.2rem;
+            }
+            
+            .option {
+                padding: 0.8rem 1rem;
+                font-size: 1rem;
+            }
+            
+            .welcome-card,
+            .question-card,
+            .result-card,
+            .review-item {
+                padding: 1.5rem 1rem;
+            }
+        }
+
+        /* 애니메이션 효과 */
+        .pulse {
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        .slide-in-right {
+            animation: slideInRight 0.5s ease-out;
+        }
+
+        @keyframes slideInRight {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .fade-in-up {
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                transform: translateY(30px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        /* 로딩 스피너 */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { 
+                transform: rotate(360deg); 
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 헤더 -->
+    <header>
+        <div class="container">
+            <h1><i class="fas fa-coins"></i> Financial Literacy Quiz</h1>
+        </div>
+    </header>
+
+    <!-- 메인 컨테이너 -->
+    <main class="container">
+        <!-- 시작 화면 -->
+        <div id="startScreen" class="screen active">
+            <div class="welcome-card">
+                <div class="icon-group">
+                    <i class="fas fa-piggy-bank"></i>
+                    <i class="fas fa-chart-line"></i>
+                    <i class="fas fa-dollar-sign"></i>
+                </div>
+                <h2>Test Your Financial Knowledge!</h2>
+                <p>Learn about taxes, investments, assets & liabilities,<br>value vs price, and other key economic concepts.</p>
+                
+                <div class="quiz-info">
+                    <div class="info-item">
+                        <i class="fas fa-question-circle"></i>
+                        <span>20 Questions</span>
+                    </div>
+                    <div class="info-item">
+                        <i class="fas fa-clock"></i>
+                        <span>No Time Limit</span>
+                    </div>
+                    <div class="info-item">
+                        <i class="fas fa-star"></i>
+                        <span>Middle School Level</span>
+                    </div>
+                </div>
+
+                <button id="startBtn" class="btn btn-primary">
+                    <i class="fas fa-play"></i>
+                    Start Quiz
+                </button>
+            </div>
+        </div>
+
+        <!-- 퀴즈 화면 -->
+        <div id="quizScreen" class="screen">
+            <div class="quiz-header">
+                <div class="progress-container">
+                    <div class="progress-bar">
+                        <div id="progressFill" class="progress-fill"></div>
+                    </div>
+                    <span id="questionCounter" class="question-counter">1 / 20</span>
+                </div>
+                <div class="score-display">
+                    <i class="fas fa-trophy"></i>
+                    <span id="currentScore">Score: 0</span>
+                </div>
+            </div>
+
+            <div class="quiz-content">
+                <div id="questionCard" class="question-card">
+                    <div class="question-number">
+                        <i class="fas fa-question-circle"></i>
+                        <span id="questionNum">Question 1</span>
+                    </div>
+                    <h3 id="questionText" class="question-text">
+                        Questions will appear here.
+                    </h3>
+                    <div id="optionsContainer" class="options-container">
+                        <!-- 선택지들이 여기에 동적으로 추가됩니다 -->
+                    </div>
+                </div>
+            </div>
+
+            <div class="quiz-controls">
+                <button id="nextBtn" class="btn btn-primary" style="display: none;">
+                    Next Question
+                    <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- 결과 화면 -->
+        <div id="resultScreen" class="screen">
+            <div class="result-card">
+                <div id="resultIcon" class="result-icon">
+                    <i class="fas fa-trophy"></i>
+                </div>
+                <h2 id="resultTitle">Quiz Complete!</h2>
+                <div class="final-score">
+                    <span id="finalScore">0</span> / 20
+                </div>
+                <div id="resultMessage" class="result-message">
+                    Great job! You have a solid understanding of economic concepts.
+                </div>
+                
+                <div class="result-stats">
+                    <div class="stat-item">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Correct: <strong id="correctCount">0</strong></span>
+                    </div>
+                    <div class="stat-item">
+                        <i class="fas fa-times-circle"></i>
+                        <span>Wrong: <strong id="wrongCount">0</strong></span>
+                    </div>
+                    <div class="stat-item">
+                        <i class="fas fa-percentage"></i>
+                        <span>Accuracy: <strong id="accuracy">0</strong>%</span>
+                    </div>
+                </div>
+
+                <div class="result-actions">
+                    <button id="restartBtn" class="btn btn-primary">
+                        <i class="fas fa-redo"></i>
+                        Try Again
+                    </button>
+                    <button id="reviewBtn" class="btn btn-secondary">
+                        <i class="fas fa-eye"></i>
+                        Review Mistakes
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 오답 리뷰 화면 -->
+        <div id="reviewScreen" class="screen">
+            <div class="review-header">
+                <h2><i class="fas fa-search"></i> Review Notes</h2>
+                <p>Review the questions you got wrong.</p>
+            </div>
+            <div id="reviewContent" class="review-content">
+                <!-- 오답 내용이 여기에 동적으로 추가됩니다 -->
+            </div>
+            <button id="backToResultBtn" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i>
+                Back to Results
+            </button>
+        </div>
+    </main>
+
+    <!-- 푸터 -->
+    <footer>
+        <div class="container">
+        </div>
+    </footer>
+
+    <script>
+        // Middle School Level Economics Quiz Questions (Based on STOIC EDU materials)
+        const quizQuestions = [
+            {
+                id: 1,
+                question: "Why do we need taxes? Choose the most appropriate explanation.",
+                options: [
+                    "For the government to make a lot of money",
+                    "To provide public services like schools, hospitals, and roads",
+                    "To take money away from rich people",
+                    "To show the country's power"
+                ],
+                correct: 1,
+                explanation: "Taxes are collected by the government to fund public services such as schools, hospitals, and roads that benefit everyone in society."
+            },
+            {
+                id: 2,
+                question: "What is opportunity cost?",
+                options: [
+                    "The cost of buying something",
+                    "The value of the next best alternative you give up when making a choice",
+                    "The interest you pay when borrowing money",
+                    "The money you have to pay in taxes"
+                ],
+                correct: 1,
+                explanation: "Opportunity cost is the value of the best alternative that you must give up when making a choice."
+            },
+            {
+                id: 3,
+                question: "Which of the following is the most appropriate definition of an 'asset'?",
+                options: [
+                    "All expensive things are called assets",
+                    "Something that generates income in the future",
+                    "Only money saved in the bank",
+                    "All things your parents bought for you"
+                ],
+                correct: 1,
+                explanation: "An asset is something that can generate income or increase in value over time."
+            },
+            {
+                id: 4,
+                question: "If you own a house, how should you determine whether it's an asset or liability?",
+                options: [
+                    "By how much the house is worth",
+                    "By how big the house is",
+                    "By whether it generates money or costs money",
+                    "By when the house was built"
+                ],
+                correct: 2,
+                explanation: "If a house generates rental income, it's an asset. But if it only costs money through loan payments and maintenance, it can be a liability."
+            },
+            {
+                id: 5,
+                question: "What's the difference between price and value?",
+                options: [
+                    "Price and value mean the same thing",
+                    "Price is determined by the market, value is personal worth",
+                    "Price is always higher than value",
+                    "Value can only be measured in money"
+                ],
+                correct: 1,
+                explanation: "Price is determined by supply and demand in the market, while value is the subjective worth that varies from person to person."
+            },
+            {
+                id: 6,
+                question: "What's the biggest difference between saving and investing?",
+                options: [
+                    "Saving is collecting money, investing is spending money",
+                    "Saving is safe but low returns, investing has risk but higher potential returns",
+                    "Only adults can save, teenagers can also invest",
+                    "Saving and investing are exactly the same concept"
+                ],
+                correct: 1,
+                explanation: "Saving is safe but offers low returns, while investing offers potential for higher returns but also comes with the risk of loss."
+            },
+            {
+                id: 7,
+                question: "Why is it not good to just hold cash when inflation occurs?",
+                options: [
+                    "Because cash might disappear",
+                    "Because the purchasing power of cash decreases",
+                    "Because you have to deposit cash in the bank",
+                    "Because cash gets dirty"
+                ],
+                correct: 1,
+                explanation: "When prices rise due to inflation, the amount of goods you can buy with the same amount of money decreases, reducing the purchasing power of cash."
+            },
+            {
+                id: 8,
+                question: "Which of the following is generally the riskiest investment?",
+                options: [
+                    "Bank savings account",
+                    "Government bonds",
+                    "Individual stocks",
+                    "Real estate"
+                ],
+                correct: 2,
+                explanation: "Individual stocks can fluctuate greatly in price depending on the company's situation, making them one of the riskiest investments."
+            },
+            {
+                id: 9,
+                question: "What is diversification?",
+                options: [
+                    "Investing all your money at once",
+                    "Spreading investments across different types of assets",
+                    "Not investing at all",
+                    "Only buying expensive investment products"
+                ],
+                correct: 1,
+                explanation: "Diversification is a strategy of spreading investments across different types of assets to reduce risk."
+            },
+            {
+                id: 10,
+                question: "When Apple sells a new iPhone, what does this represent in financial statements?",
+                options: [
+                    "Cost",
+                    "Asset",
+                    "Revenue",
+                    "Liability"
+                ],
+                correct: 2,
+                explanation: "When a company sells products, money comes into the company, so this represents revenue (sales)."
+            },
+            {
+                id: 11,
+                question: "What's the most important reason for creating a budget?",
+                options: [
+                    "To show it to your parents",
+                    "To manage income and expenses to achieve goals",
+                    "To practice complex calculations",
+                    "To brag to friends"
+                ],
+                correct: 1,
+                explanation: "A budget helps you plan and manage your income and expenses systematically to achieve your financial goals."
+            },
+            {
+                id: 12,
+                question: "Which correctly distinguishes between 'needs' and 'wants'?",
+                options: [
+                    "Needs: Latest smartphone / Wants: Food",
+                    "Needs: Food, clothing, shelter / Wants: Games, brand clothes",
+                    "There's no need to distinguish between needs and wants",
+                    "Needs: Expensive things / Wants: Cheap things"
+                ],
+                correct: 1,
+                explanation: "Needs are essential for survival (food, clothing, shelter), while wants are things that would be nice to have."
+            },
+            {
+                id: 13,
+                question: "Why is delayed gratification important in economic activities?",
+                options: [
+                    "Because resisting immediate desires can help achieve bigger goals",
+                    "To gain recognition from others",
+                    "Only to spend less money",
+                    "To spend a lot of time"
+                ],
+                correct: 0,
+                explanation: "Delayed gratification is the ability to give up small immediate pleasures to achieve larger goals, which is important for saving and investing."
+            },
+            {
+                id: 14,
+                question: "What is a tariff?",
+                options: [
+                    "Tax on goods sold domestically",
+                    "Tax on goods imported from foreign countries",
+                    "Tax imposed only on rich people",
+                    "Tax paid when buying a house"
+                ],
+                correct: 1,
+                explanation: "A tariff is a tax imposed on imported goods from foreign countries, aimed at protecting domestic industries."
+            },
+            {
+                id: 15,
+                question: "What is the characteristic of compound interest?",
+                options: [
+                    "Interest gradually decreases",
+                    "Interest is earned on both principal and accumulated interest, growing like a snowball",
+                    "Only the principal amount increases",
+                    "There is absolutely no loss"
+                ],
+                correct: 1,
+                explanation: "Compound interest means you earn interest not only on the principal but also on the accumulated interest, growing rapidly over time."
+            },
+            {
+                id: 16,
+                question: "Which of the following is generally considered a liability?",
+                options: [
+                    "Bank deposit",
+                    "Car loan payments",
+                    "Stocks",
+                    "Real estate"
+                ],
+                correct: 1,
+                explanation: "Car loan payments represent money that must be paid back in the future, so they are considered a liability."
+            },
+            {
+                id: 17,
+                question: "What does 'scarcity' mean in economics?",
+                options: [
+                    "Things that cost a lot of money",
+                    "A situation where resources are limited but human wants are unlimited",
+                    "Very expensive items",
+                    "Things that are hard to find"
+                ],
+                correct: 1,
+                explanation: "Scarcity is a fundamental economic concept that human wants are unlimited but the resources to satisfy them are limited."
+            },
+            {
+                id: 18,
+                question: "Why do companies issue stocks?",
+                options: [
+                    "To become famous",
+                    "To raise funds needed for business expansion",
+                    "To reduce taxes",
+                    "To increase the number of employees"
+                ],
+                correct: 1,
+                explanation: "Companies issue stocks to raise capital needed for business expansion or new projects."
+            },
+            {
+                id: 19,
+                question: "What's the most important factor to consider when choosing financial products?",
+                options: [
+                    "Products with lots of advertising",
+                    "Balance between return and risk",
+                    "Products recommended by friends",
+                    "The most expensive products"
+                ],
+                correct: 1,
+                explanation: "When choosing financial products, you should carefully consider the balance between expected returns and the level of risk you can handle."
+            },
+            {
+                id: 20,
+                question: "What's the most basic principle for achieving financial freedom?",
+                options: [
+                    "Winning the lottery",
+                    "Spend less than you earn and invest the difference",
+                    "Just earn as much as possible",
+                    "Spend all your money without saving"
+                ],
+                correct: 1,
+                explanation: "The foundation of financial freedom is spending less than you earn and wisely investing the difference to grow your assets."
+            }
+        ];
+
+        // Function to shuffle questions
+        function shuffleQuestions(questions) {
+            const shuffled = [...questions];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled;
+        }
+
+        // Function to shuffle options (also updates correct answer index)
+        function shuffleOptions(question) {
+            const correctOption = question.options[question.correct];
+            const shuffled = [...question.options];
+            
+            // Fisher-Yates shuffle algorithm
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            
+            // Find new correct index
+            const newCorrectIndex = shuffled.findIndex(option => option === correctOption);
+            
+            return {
+                ...question,
+                options: shuffled,
+                correct: newCorrectIndex
+            };
+        }
+
+        // 퀴즈 애플리케이션 클래스
+        class EconomicsQuiz {
+            constructor() {
+                this.questions = [];
+                this.currentQuestionIndex = 0;
+                this.score = 0;
+                this.userAnswers = [];
+                this.timeStarted = null;
+                
+                // DOM 요소들
+                this.startScreen = document.getElementById('startScreen');
+                this.quizScreen = document.getElementById('quizScreen');
+                this.resultScreen = document.getElementById('resultScreen');
+                this.reviewScreen = document.getElementById('reviewScreen');
+                
+                this.startBtn = document.getElementById('startBtn');
+                this.nextBtn = document.getElementById('nextBtn');
+                this.restartBtn = document.getElementById('restartBtn');
+                this.reviewBtn = document.getElementById('reviewBtn');
+                this.backToResultBtn = document.getElementById('backToResultBtn');
+                
+                this.questionCounter = document.getElementById('questionCounter');
+                this.currentScore = document.getElementById('currentScore');
+                this.progressFill = document.getElementById('progressFill');
+                this.questionNum = document.getElementById('questionNum');
+                this.questionText = document.getElementById('questionText');
+                this.optionsContainer = document.getElementById('optionsContainer');
+                
+                this.finalScore = document.getElementById('finalScore');
+                this.correctCount = document.getElementById('correctCount');
+                this.wrongCount = document.getElementById('wrongCount');
+                this.accuracy = document.getElementById('accuracy');
+                this.resultTitle = document.getElementById('resultTitle');
+                this.resultMessage = document.getElementById('resultMessage');
+                this.resultIcon = document.getElementById('resultIcon');
+                this.reviewContent = document.getElementById('reviewContent');
+                
+                this.initializeEventListeners();
+            }
+            
+            initializeEventListeners() {
+                this.startBtn.addEventListener('click', () => this.startQuiz());
+                this.nextBtn.addEventListener('click', () => this.nextQuestion());
+                this.restartBtn.addEventListener('click', () => this.restartQuiz());
+                this.reviewBtn.addEventListener('click', () => this.showReview());
+                this.backToResultBtn.addEventListener('click', () => this.showResult());
+            }
+            
+            startQuiz() {
+                // 문제를 섞고 선택지도 섞기
+                this.questions = shuffleQuestions(quizQuestions).map(q => shuffleOptions(q));
+                this.currentQuestionIndex = 0;
+                this.score = 0;
+                this.userAnswers = [];
+                this.timeStarted = new Date();
+                
+                this.showScreen(this.quizScreen);
+                this.displayQuestion();
+                this.updateProgress();
+            }
+            
+            displayQuestion() {
+                const question = this.questions[this.currentQuestionIndex];
+                
+                // 기존 피드백 제거 (여기가 핵심 수정사항!)
+                this.removePreviousFeedback();
+                
+                // 애니메이션을 위해 잠깐 숨기기
+                this.optionsContainer.style.opacity = '0';
+                
+                setTimeout(() => {
+                    this.questionNum.textContent = `Question ${this.currentQuestionIndex + 1}`;
+                    this.questionText.textContent = question.question;
+                    
+                    // 선택지 생성
+                    this.optionsContainer.innerHTML = '';
+                    question.options.forEach((option, index) => {
+                        const optionElement = this.createOptionElement(option, index);
+                        this.optionsContainer.appendChild(optionElement);
+                    });
+                    
+                    // 애니메이션 효과
+                    this.optionsContainer.style.opacity = '1';
+                    this.optionsContainer.classList.add('fade-in-up');
+                    
+                }, 150);
+                
+                this.nextBtn.style.display = 'none';
+            }
+            
+            // 이전 피드백을 제거하는 새로운 메서드
+            removePreviousFeedback() {
+                const existingFeedbacks = document.querySelectorAll('.feedback');
+                existingFeedbacks.forEach(feedback => {
+                    feedback.remove();
+                });
+            }
+            
+            createOptionElement(optionText, index) {
+                const optionDiv = document.createElement('div');
+                optionDiv.className = 'option';
+                optionDiv.innerHTML = `
+                    <div class="option-letter">${String.fromCharCode(65 + index)}</div>
+                    <span>${optionText}</span>
+                `;
+                
+                optionDiv.addEventListener('click', () => this.selectOption(index));
+                
+                return optionDiv;
+            }
+            
+            selectOption(selectedIndex) {
+                const question = this.questions[this.currentQuestionIndex];
+                const options = document.querySelectorAll('.option');
+                
+                // 모든 선택지 비활성화
+                options.forEach(option => {
+                    option.style.pointerEvents = 'none';
+                });
+                
+                // 사용자 답안 저장
+                this.userAnswers[this.currentQuestionIndex] = selectedIndex;
+                
+                // 정답 확인 및 시각적 피드백
+                const isCorrect = selectedIndex === question.correct;
+                
+                setTimeout(() => {
+                    options.forEach((option, index) => {
+                        if (index === question.correct) {
+                            option.classList.add('correct');
+                        } else if (index === selectedIndex && !isCorrect) {
+                            option.classList.add('incorrect');
+                        }
+                    });
+                    
+                    if (isCorrect) {
+                        this.score++;
+                        this.updateScore();
+                        this.showFeedback(true, question.explanation);
+                    } else {
+                        this.showFeedback(false, question.explanation);
+                    }
+                    
+                    this.nextBtn.style.display = 'block';
+                    this.nextBtn.classList.add('pulse');
+                    
+                }, 300);
+            }
+            
+            showFeedback(isCorrect, explanation) {
+                // 기존 피드백이 있다면 제거 (추가 안전장치)
+                this.removePreviousFeedback();
+                
+                const feedbackDiv = document.createElement('div');
+                feedbackDiv.className = `feedback ${isCorrect ? 'correct' : 'incorrect'}`;
+                feedbackDiv.innerHTML = `
+                    <div class="feedback-icon">
+                        <i class="fas ${isCorrect ? 'fa-check-circle' : 'fa-times-circle'}"></i>
+                    </div>
+                    <div class="feedback-text">
+                        <strong>${isCorrect ? 'Correct!' : 'Incorrect!'}</strong>
+                        <p>${explanation}</p>
+                    </div>
+                `;
+                
+                // 새 피드백 추가
+                this.optionsContainer.parentNode.insertBefore(feedbackDiv, this.optionsContainer.nextSibling);
+            }
+            
+            nextQuestion() {
+                // 다음 문제로 넘어가기 전에 피드백 제거
+                this.removePreviousFeedback();
+                
+                this.currentQuestionIndex++;
+                
+                if (this.currentQuestionIndex < this.questions.length) {
+                    this.displayQuestion();
+                    this.updateProgress();
+                    this.nextBtn.classList.remove('pulse');
+                } else {
+                    this.showResult();
+                }
+            }
+            
+            updateProgress() {
+                const progress = ((this.currentQuestionIndex + 1) / this.questions.length) * 100;
+                this.progressFill.style.width = `${progress}%`;
+                this.questionCounter.textContent = `${this.currentQuestionIndex + 1} / ${this.questions.length}`;
+            }
+            
+            updateScore() {
+                this.currentScore.textContent = `Score: ${this.score}`;
+            }
+            
+            showResult() {
+                this.showScreen(this.resultScreen);
+                
+                const totalQuestions = this.questions.length;
+                const correctAnswers = this.score;
+                const wrongAnswers = totalQuestions - correctAnswers;
+                const accuracyRate = Math.round((correctAnswers / totalQuestions) * 100);
+                
+                // 결과 업데이트
+                this.finalScore.textContent = correctAnswers;
+                this.correctCount.textContent = correctAnswers;
+                this.wrongCount.textContent = wrongAnswers;
+                this.accuracy.textContent = accuracyRate;
+                
+                // 성취도에 따른 메시지 및 아이콘
+                this.updateResultMessage(accuracyRate);
+                
+                // 애니메이션 효과
+                this.resultScreen.classList.add('fade-in-up');
+                
+                // 오답이 있을 때만 리뷰 버튼 표시
+                this.reviewBtn.style.display = wrongAnswers > 0 ? 'inline-flex' : 'none';
+            }
+            
+            updateResultMessage(accuracy) {
+                let title, message, iconClass;
+                
+                if (accuracy >= 90) {
+                    title = "🎉 Financial Expert!";
+                    message = "Perfect! You have an excellent understanding of economic concepts. You're on your way to becoming a financial expert!";
+                    iconClass = "excellent";
+                } else if (accuracy >= 70) {
+                    title = "👍 Great Job!";
+                    message = "Excellent work! You have a solid foundation in economics. A little more study and you'll be perfect!";
+                    iconClass = "good";
+                } else if (accuracy >= 50) {
+                    title = "😊 Good Effort!";
+                    message = "You understand basic economic concepts. Review the questions you missed to improve further!";
+                    iconClass = "average";
+                } else {
+                    title = "📚 Keep Learning!";
+                    message = "Take time to study economic concepts step by step. Don't give up, you can do it!";
+                    iconClass = "average";
+                }
+                
+                this.resultTitle.textContent = title;
+                this.resultMessage.textContent = message;
+                this.resultIcon.className = `result-icon ${iconClass}`;
+            }
+            
+            showReview() {
+                this.showScreen(this.reviewScreen);
+                this.generateReviewContent();
+            }
+            
+            generateReviewContent() {
+                this.reviewContent.innerHTML = '';
+                
+                const wrongAnswers = this.questions.filter((question, index) => {
+                    const userAnswer = this.userAnswers[index];
+                    return userAnswer !== undefined && userAnswer !== question.correct;
+                });
+                
+                if (wrongAnswers.length === 0) {
+                    this.reviewContent.innerHTML = `
+                        <div class="review-item">
+                            <div class="review-question">🎉 Perfect Score!</div>
+                            <p>Excellent! You got all questions correct and have a great understanding of economic concepts.</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                wrongAnswers.forEach((question, reviewIndex) => {
+                    const originalIndex = this.questions.findIndex(q => q.id === question.id);
+                    const userAnswer = this.userAnswers[originalIndex];
+                    
+                    const reviewItem = document.createElement('div');
+                    reviewItem.className = 'review-item';
+                    reviewItem.innerHTML = `
+                        <div class="review-question">
+                            <strong>Question ${originalIndex + 1}:</strong> ${question.question}
+                        </div>
+                        <div class="review-answers">
+                            <div class="review-answer user-wrong">
+                                <i class="fas fa-times-circle"></i>
+                                <strong>Your Answer:</strong> ${question.options[userAnswer]}
+                            </div>
+                            <div class="review-answer correct">
+                                <i class="fas fa-check-circle"></i>
+                                <strong>Correct Answer:</strong> ${question.options[question.correct]}
+                            </div>
+                            <div class="review-explanation">
+                                <i class="fas fa-lightbulb"></i>
+                                <strong>Explanation:</strong> ${question.explanation}
+                            </div>
+                        </div>
+                    `;
+                    
+                    this.reviewContent.appendChild(reviewItem);
+                });
+            }
+            
+            restartQuiz() {
+                // 모든 상태 초기화
+                this.currentQuestionIndex = 0;
+                this.score = 0;
+                this.userAnswers = [];
+                
+                // 기존 피드백 제거
+                this.removePreviousFeedback();
+                
+                // 화면 초기화
+                this.showScreen(this.startScreen);
+                
+                // 스타일 클래스 제거
+                this.resultScreen.classList.remove('fade-in-up');
+                this.nextBtn.classList.remove('pulse');
+                
+                // 점수 표시 초기화
+                this.currentScore.textContent = 'Score: 0';
+            }
+            
+            showScreen(screen) {
+                // 모든 화면 숨기기
+                document.querySelectorAll('.screen').forEach(s => {
+                    s.classList.remove('active');
+                });
+                
+                // 선택된 화면 보이기
+                screen.classList.add('active');
+            }
+        }
+
+        // 애플리케이션 시작
+        document.addEventListener('DOMContentLoaded', () => {
+            const quiz = new EconomicsQuiz();
+        });
+    </script>
+</body>
+</html>
